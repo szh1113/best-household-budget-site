@@ -20,9 +20,21 @@ HL.Views = (function () {
     }).join('');
   }
 
-  function statCard(label, value, sub, tone) {
+  function statCard(label, value, sub, tone, extra) {
     return '<div class="stat ' + (tone || '') + '"><div class="stat-label">' + label + '</div>' +
-      '<div class="stat-value">' + value + '</div><div class="stat-sub">' + sub + '</div></div>';
+      '<div class="stat-value">' + value + '</div><div class="stat-sub">' + sub + '</div>' + (extra || '') + '</div>';
+  }
+
+  // How this month compares with the previous tracked month, as a small
+  // line under a stat: an arrow, the difference and the month it is
+  // measured against. goodWhenUp says whether a rise is good news.
+  function deltaLine(month, cur, old, goodWhenUp) {
+    if (old === null || old === undefined) return '';
+    var d = Math.round((cur - old) * 100) / 100;
+    var good = goodWhenUp ? d >= 0 : d <= 0;
+    var text = d === 0 ? 'Same as ' + monthLabel(month) :
+      (d > 0 ? '▲ ' : '▼ ') + fmt(Math.abs(d)) + ' vs ' + monthLabel(month);
+    return '<div class="stat-delta ' + (good ? 'good' : 'bad') + '">' + text + '</div>';
   }
 
   // ---------------- Dashboard ----------------
@@ -36,6 +48,11 @@ HL.Views = (function () {
     var goals = S.state().goals;
     var recent = S.monthTxns(month).slice(0, 5);
     var spentTotal = Object.keys(byCat).reduce(function (s, k) { return s + byCat[k]; }, 0);
+    var months = S.state().months.slice().sort();
+    var prev = months[months.indexOf(month) - 1] || null;
+    var prevInc = prev ? S.income(prev) : null;
+    var prevSpend = prev ? S.spending(prev) : null;
+    var prevLeft = prev ? prevInc - prevSpend : null;
 
     var billsHtml = bills.length ? bills.map(function (item) {
       var b = item.bill;
@@ -66,9 +83,9 @@ HL.Views = (function () {
       '<p>How ' + esc(S.state().household) + ' is doing in ' + monthLabel(month) + '.</p>' +
       '<label class="month-pick">Month <select id="month-select" data-action="month">' + monthOptions(month) + '</select></label></section>' +
       '<section class="stats">' +
-      statCard('Income', fmt(inc), 'paychecks, freelance & interest') +
-      statCard('Spending', fmt(spend), 'across ' + Object.keys(byCat).length + ' categories') +
-      statCard('Left to spend', fmt(left), left >= 0 ? 'income minus spending' : 'over income this month', left < 0 ? 'bad' : 'good') +
+      statCard('Income', fmt(inc), 'paychecks, freelance & interest', '', deltaLine(prev, inc, prevInc, true)) +
+      statCard('Spending', fmt(spend), 'across ' + Object.keys(byCat).length + ' categories', '', deltaLine(prev, spend, prevSpend, false)) +
+      statCard('Left to spend', fmt(left), left >= 0 ? 'income minus spending' : 'over income this month', left < 0 ? 'bad' : 'good', deltaLine(prev, left, prevLeft, true)) +
       statCard('Balance', fmt(bal), 'end of ' + monthLabel(month)) +
       '</section>' +
       '<section class="grid-2">' +
@@ -106,6 +123,8 @@ HL.Views = (function () {
       if (q && t.desc.toLowerCase().indexOf(q) === -1) return false;
       return true;
     });
+    if (filter.sort === 'old') list.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+    else if (filter.sort === 'big') list.sort(function (a, b) { return Math.abs(b.amount) - Math.abs(a.amount); });
     var total = list.reduce(function (s, t) { return s + t.amount; }, 0);
     var catOptions = ['<option value="">All categories</option>'].concat(
       S.state().categories.map(function (c) {
@@ -128,7 +147,7 @@ HL.Views = (function () {
       '<form id="txn-form" data-action="txn-form">' +
       '<input type="hidden" name="id" value="' + (filter.editId || '') + '">' +
       '<div class="form-grid">' +
-      '<label>Date <input type="date" name="date" required value="' + (filter.editDate || '2026-11-26') + '"></label>' +
+      '<label>Date <input type="date" name="date" required value="' + (filter.editDate || month + '-26') + '"></label>' +
       '<label>Description <input type="text" name="desc" required maxlength="80" placeholder="e.g. Green Market groceries" value="' + esc(filter.editDesc || '') + '"></label>' +
       '<label>Category <select name="category">' + S.state().categories.map(function (c) {
         return '<option' + (filter.editCat === c ? ' selected' : '') + '>' + c + '</option>';
@@ -147,6 +166,10 @@ HL.Views = (function () {
       '<label>Type <select id="filter-kind"><option value="">All</option>' +
       '<option value="income"' + (filter.kind === 'income' ? ' selected' : '') + '>Income</option>' +
       '<option value="expense"' + (filter.kind === 'expense' ? ' selected' : '') + '>Expenses</option></select></label>' +
+      '<label>Sort <select id="filter-sort">' +
+      '<option value="new"' + (filter.sort !== 'old' && filter.sort !== 'big' ? ' selected' : '') + '>Newest first</option>' +
+      '<option value="old"' + (filter.sort === 'old' ? ' selected' : '') + '>Oldest first</option>' +
+      '<option value="big"' + (filter.sort === 'big' ? ' selected' : '') + '>Largest amount</option></select></label>' +
       '</div>' +
       (list.length ? '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th></th></tr></thead>' +
       '<tbody>' + rows + '</tbody></table></div>' :
@@ -161,6 +184,7 @@ HL.Views = (function () {
     var totalLimit = status.reduce(function (s, b) { return s + b.limit; }, 0);
     var totalUsed = status.reduce(function (s, b) { return s + b.used; }, 0);
     var over = status.filter(function (b) { return b.over; });
+    var biggest = status.reduce(function (a, b) { return b.limit > a.limit ? b : a; }, status[0]);
 
     var rows = status.map(function (b) {
       return '<div class="budget-row' + (b.over ? ' over' : '') + '">' +
@@ -181,6 +205,7 @@ HL.Views = (function () {
       statCard('Total budgeted', fmt(totalLimit), 'across ' + status.length + ' categories') +
       statCard('Total spent', fmt(totalUsed), Math.round((totalUsed / totalLimit) * 100) + '% of the plan') +
       statCard('Remaining', fmt(totalLimit - totalUsed), over.length ? over.length + ' categor' + (over.length === 1 ? 'y' : 'ies') + ' over budget' : 'every category on track', over.length ? 'bad' : 'good') +
+      statCard('Largest budget', fmt(biggest.limit), biggest.category + ' — the mortgage') +
       '</section>' +
       '<section class="card"><h2>Category budgets</h2>' + rows + '</section>' +
       (over.length ? '<section class="card warn"><h2>Over budget</h2><p>' +
@@ -199,7 +224,7 @@ HL.Views = (function () {
         var pct = g.target > 0 ? g.saved / g.target : 0;
         var done = g.saved >= g.target;
         return '<div class="card goal-card"><h2>' + esc(g.name) + (done ? ' <span class="badge done">Reached!</span>' : '') + '</h2>' +
-          '<p class="goal-note">' + esc(g.note) + '</p>' +
+          (g.note ? '<p class="goal-note">' + esc(g.note) + '</p>' : '') +
           '<div class="goal-big">' + fmt(g.saved) + ' <span>of ' + fmt(g.target) + '</span></div>' +
           HL.Charts.budgetBar(pct, false) +
           '<div class="goal-pct">' + Math.round(pct * 100) + '% saved · ' + fmt(g.target - g.saved) + ' to go</div>' +
@@ -207,6 +232,13 @@ HL.Views = (function () {
           '<label>Add $ <input type="number" name="amount" min="1" step="1" required placeholder="50"></label>' +
           '<button type="submit" class="primary">Add to goal</button></form></div>';
       }).join('') + '</section>' +
+      '<section class="card"><h2>Start a new goal</h2>' +
+      '<form data-action="add-goal-form"><div class="form-grid">' +
+      '<label>Goal name <input type="text" name="name" required maxlength="60" placeholder="e.g. New family car"></label>' +
+      '<label>Target ($) <input type="number" name="target" required min="1" step="1" placeholder="1000"></label>' +
+      '<label>Already saved ($) <input type="number" name="saved" min="0" step="1" placeholder="0"></label>' +
+      '<label>Note <input type="text" name="note" maxlength="120" placeholder="What is it for? (optional)"></label>' +
+      '</div><div class="form-actions"><button type="submit" class="primary">Add goal</button></div></form></section>' +
       '<section class="card"><h2>How the goals are funded</h2>' +
       '<p>Money added to a goal comes out of the month’s leftover cash — income minus spending. In ' +
       monthLabel(S.state().month) + ' the household has ' + fmt(S.income(S.state().month) - S.spending(S.state().month)) +
@@ -219,9 +251,11 @@ HL.Views = (function () {
     var upcoming = S.upcomingBills(month);
     var dueTotal = S.billsDueTotal(month);
     var paidCount = S.state().bills.length - upcoming.length;
+    var autopayCount = S.state().bills.filter(function (b) { return b.autopay; }).length;
+    var nextDue = upcoming[0] ? upcoming[0].bill : null;
 
     var rows = S.state().bills.map(function (b) {
-      var paid = S.state().paidBills[b.id] === month;
+      var paid = S.isPaid(b.id, month);
       var item = upcoming.find(function (u) { return u.bill.id === b.id; });
       var status = paid ? '<span class="badge paid">Paid</span>' :
         (item && item.overdue ? '<span class="badge overdue">Overdue</span>' :
@@ -242,6 +276,7 @@ HL.Views = (function () {
       statCard('Still due', fmt(dueTotal), upcoming.length + ' bill' + (upcoming.length === 1 ? '' : 's') + ' unpaid') +
       statCard('Paid this month', paidCount + ' of ' + S.state().bills.length, 'bills settled') +
       statCard('Monthly total', fmt(S.state().bills.reduce(function (s, b) { return s + b.amount; }, 0)), 'all recurring bills combined') +
+      statCard('Autopay on', autopayCount + ' of ' + S.state().bills.length, nextDue ? 'next: ' + nextDue.name + ' — day ' + nextDue.dueDay : 'nothing left to pay') +
       '</section>' +
       '<section class="card"><h2>Recurring bills</h2>' + rows + '</section>' +
       '<section class="card"><h2>Add a recurring bill</h2>' +

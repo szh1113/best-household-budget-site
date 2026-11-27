@@ -16,6 +16,7 @@ HL.Store = (function () {
     s.month = '2026-11';
     s.nextTxn = 1000;
     s.nextBill = 100;
+    s.nextGoal = 100;
     return s;
   }
 
@@ -97,10 +98,20 @@ HL.Store = (function () {
     });
   }
 
+  // Was this bill paid for this month? paidBills maps a bill id to the
+  // months it was paid for (an array; older saved data may hold a single
+  // 'YYYY-MM' string, which still counts).
+  function isPaid(billId, month) {
+    var v = state.paidBills[billId];
+    if (!v) return false;
+    if (typeof v === 'string') return v === month;
+    return v.indexOf(month) !== -1;
+  }
+
   function upcomingBills(month) {
     var today = month === '2026-11' ? 26 : 31; // "today" in the demo month
     return state.bills
-      .filter(function (b) { return state.paidBills[b.id] !== month; })
+      .filter(function (b) { return !isPaid(b.id, month); })
       .map(function (b) {
         return { bill: b, dueIn: b.dueDay - today, overdue: b.dueDay < today };
       })
@@ -158,9 +169,27 @@ HL.Store = (function () {
   }
 
   function setBillPaid(billId, month, paid) {
-    if (paid) state.paidBills[billId] = month;
+    var v = state.paidBills[billId];
+    var months = Array.isArray(v) ? v.slice() : (typeof v === 'string' ? [v] : []);
+    var i = months.indexOf(month);
+    if (paid && i === -1) months.push(month);
+    if (!paid && i !== -1) months.splice(i, 1);
+    if (months.length) state.paidBills[billId] = months;
     else delete state.paidBills[billId];
     save();
+  }
+
+  function addGoal(fields) {
+    var g = {
+      id: 'g' + (state.nextGoal++),
+      name: fields.name, target: Math.round(fields.target * 100) / 100,
+      saved: Math.round((fields.saved || 0) * 100) / 100, note: fields.note || '',
+    };
+    if (g.saved > g.target) g.saved = g.target;
+    if (g.saved < 0) g.saved = 0;
+    state.goals.push(g);
+    save();
+    return g;
   }
 
   function addBill(fields) {
@@ -190,6 +219,8 @@ HL.Store = (function () {
     budgetStatus: budgetStatus,
     upcomingBills: upcomingBills,
     billsDueTotal: billsDueTotal,
+    isPaid: isPaid,
+    addGoal: addGoal,
     addTransaction: addTransaction,
     updateTransaction: updateTransaction,
     deleteTransaction: deleteTransaction,

@@ -60,29 +60,32 @@ h2 { font-size: 19px; margin: 0 0 12px; }
 a { color: var(--teal); }
 p { margin: 0 0 10px; }
 
-.page-head { margin-bottom: 18px; }
+.page-head { margin-bottom: 14px; }
 .page-head p { color: var(--muted); max-width: 720px; }
 .month-pick { font-weight: 600; font-size: 14px; }
 .month-pick select { margin-left: 6px; }
 
 .stats {
   display: grid; grid-template-columns: repeat(4, 1fr);
-  gap: 14px; margin-bottom: 18px;
+  gap: 14px; margin-bottom: 14px;
 }
 .stat {
   background: var(--card); border: 1px solid var(--line);
-  border-radius: var(--radius); padding: 16px 18px;
+  border-radius: var(--radius); padding: 14px 18px;
 }
 .stat-label { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-.stat-value { font-size: 28px; font-weight: 800; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+.stat-value { font-size: 26px; font-weight: 800; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
 .stat-sub { font-size: 13px; color: var(--muted); }
+.stat-delta { font-size: 13px; font-weight: 700; margin-top: 4px; }
+.stat-delta.good { color: var(--green); }
+.stat-delta.bad { color: var(--red); }
 .stat.good .stat-value { color: var(--green); }
 .stat.bad .stat-value { color: var(--red); }
 
-.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 14px; }
 .card {
   background: var(--card); border: 1px solid var(--line);
-  border-radius: var(--radius); padding: 18px 20px; margin-bottom: 18px;
+  border-radius: var(--radius); padding: 16px 20px; margin-bottom: 14px;
 }
 .card-note { font-size: 14px; color: var(--muted); margin: 12px 0 0; }
 .empty-note { color: var(--muted); font-style: italic; }
@@ -90,7 +93,7 @@ p { margin: 0 0 10px; }
 .card.ok-note { background: #f0f7f2; border-color: #bcd8c6; }
 
 .donut-wrap { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
-.donut { width: 220px; height: 220px; flex: none; }
+.donut { width: 200px; height: 200px; flex: none; }
 .donut-total { font-size: 22px; font-weight: 800; fill: var(--ink); }
 .donut-sub { font-size: 12px; fill: var(--muted); }
 .legend { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 200px; }
@@ -104,7 +107,7 @@ p { margin: 0 0 10px; }
 .bar.warm span { background: var(--amber); }
 .bar.over span { background: var(--red); }
 
-.budget-line { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.budget-line { padding: 8px 0; border-bottom: 1px solid var(--line); }
 .budget-line:last-child { border-bottom: 0; }
 .budget-top, .budget-edit, .goal-top { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
 .budget-top { font-weight: 600; margin-bottom: 6px; }

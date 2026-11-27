@@ -5,7 +5,7 @@ window.HL = window.HL || {};
 
 HL.Main = (function () {
   var viewEl = null;
-  var filter = { q: '', cat: '', kind: '', editId: '' };
+  var filter = { q: '', cat: '', kind: '', sort: 'new', editId: '' };
 
   function month() { return HL.Store.state().month; }
 
@@ -70,6 +70,13 @@ HL.Main = (function () {
           HL.Store.addBill({ name: f.name.trim(), amount: bAmt, dueDay: due, category: f.category, autopay: f.autopay === 'on' });
         }
         render();
+      } else if (action === 'add-goal-form') {
+        var target = parseFloat(f.target);
+        var saved = parseFloat(f.saved);
+        if (f.name && !isNaN(target) && target > 0) {
+          HL.Store.addGoal({ name: f.name.trim(), target: target, saved: isNaN(saved) ? 0 : saved, note: (f.note || '').trim() });
+        }
+        render();
       }
     });
 
@@ -118,6 +125,7 @@ HL.Main = (function () {
       if (el.id === 'filter-q') { filter.q = el.value; render(); }
       else if (el.id === 'filter-cat') { filter.cat = el.value; render(); }
       else if (el.id === 'filter-kind') { filter.kind = el.value; render(); }
+      else if (el.id === 'filter-sort') { filter.sort = el.value; render(); }
     });
 
     window.addEventListener('hashchange', function () {

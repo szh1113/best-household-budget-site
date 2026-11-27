@@ -34,9 +34,17 @@ HL.SEED = {
     { id: 'b7', name: 'Music family plan', amount: 11, dueDay: 22, category: 'Subscriptions', autopay: true },
     { id: 'b8', name: 'Gym — Riverside Fitness', amount: 45, dueDay: 5, category: 'Health', autopay: false },
   ],
-  // paidBills: bill id -> 'YYYY-MM' it was paid for. November's mortgage,
-  // electric, gym and streaming are already paid; the rest are still due.
-  paidBills: { b1: '2026-11', b2: '2026-11', b6: '2026-11', b8: '2026-11' },
+  // paidBills: bill id -> the months ('YYYY-MM') it was paid for. October
+  // is a finished month, so every bill is settled there; in November the
+  // mortgage, electric, internet, phones, streaming and gym are paid, and
+  // only the water bill and the music plan are still outstanding — both
+  // past their due days, which is why they show as overdue.
+  paidBills: {
+    b1: ['2026-10', '2026-11'], b2: ['2026-10', '2026-11'],
+    b3: ['2026-10'], b4: ['2026-10', '2026-11'],
+    b5: ['2026-10', '2026-11'], b6: ['2026-10', '2026-11'],
+    b7: ['2026-10'], b8: ['2026-10', '2026-11'],
+  },
   transactions: [
     // ---- November 2026: income ----
     { id: 't101', date: '2026-11-01', desc: 'Daniel — salary (Nov)', category: 'Other', amount: 4600, kind: 'income' },
@@ -70,8 +78,13 @@ HL.SEED = {
     { id: 't201', date: '2026-10-01', desc: 'Daniel — salary (Oct)', category: 'Other', amount: 4600, kind: 'income' },
     { id: 't202', date: '2026-10-01', desc: 'Mortgage payment', category: 'Housing', amount: -1650, kind: 'expense' },
     { id: 't203', date: '2026-10-03', desc: 'Green Market groceries', category: 'Groceries', amount: -156.20, kind: 'expense' },
+    { id: 't215', date: '2026-10-05', desc: 'Gym — Riverside Fitness', category: 'Health', amount: -45, kind: 'expense' },
     { id: 't204', date: '2026-10-06', desc: 'Dentist — Sofia checkup', category: 'Health', amount: -85, kind: 'expense' },
     { id: 't205', date: '2026-10-08', desc: 'Electric — City Power', category: 'Utilities', amount: -118, kind: 'expense' },
+    { id: 't216', date: '2026-10-09', desc: 'Streaming bundle', category: 'Subscriptions', amount: -16, kind: 'expense' },
+    { id: 't217', date: '2026-10-12', desc: 'Water & sewer', category: 'Utilities', amount: -58, kind: 'expense' },
+    { id: 't218', date: '2026-10-18', desc: 'Phones — two lines', category: 'Utilities', amount: -96, kind: 'expense' },
+    { id: 't219', date: '2026-10-22', desc: 'Music family plan', category: 'Subscriptions', amount: -11, kind: 'expense' },
     { id: 't206', date: '2026-10-10', desc: 'Green Market groceries', category: 'Groceries', amount: -121.45, kind: 'expense' },
     { id: 't207', date: '2026-10-12', desc: 'Sofia — piano lessons (Oct)', category: 'Kids', amount: -120, kind: 'expense' },
     { id: 't208', date: '2026-10-15', desc: 'Maya — salary (Oct)', category: 'Other', amount: 2850, kind: 'income' },

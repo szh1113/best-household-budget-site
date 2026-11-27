@@ -10,17 +10,19 @@ savings goals and recurring bills, on desktop and on a phone.
 
 ## What it does
 
-- **Dashboard** — income vs spending, balance, a spending-by-category
-  donut, the budgets closest to their limits, upcoming bills and savings
-  goals at a glance.
-- **Transactions** — the full list with search, category and type filters,
-  a month picker, and add / edit / delete. Every edit updates the
-  dashboard, the charts and the budgets immediately.
+- **Dashboard** — income vs spending with a line showing the change
+  since last month, balance, a spending-by-category donut, the budgets
+  closest to their limits, upcoming bills and savings goals at a glance.
+- **Transactions** — the full list with search, category, type and sort
+  controls, a month picker, and add / edit / delete. Every edit updates
+  the dashboard, the charts and the budgets immediately.
 - **Budgets** — a monthly limit per category with a progress bar, an
   over-budget flag and an editable limit.
-- **Goals** — savings goals with progress and an add-funds form.
+- **Goals** — savings goals with progress and an add-funds form; start a
+  new goal whenever the household takes on a new one.
 - **Bills** — recurring bills with due dates, autopay marks and a paid
-  checkbox; adding a bill works too.
+  checkbox, including overdue flags for bills past their due day; adding
+  a bill works too.
 
 Everything runs from static files (`app/`) with no network request and no
 framework. Data is stored in the browser's local storage (with an
