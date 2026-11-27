@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hearth &amp; Ledger — The Rivera Household Budget</title>
+<meta name="description" content="A household budget site for the Rivera family: income, spending, budgets, savings goals and recurring bills, all in one place.">
+<link rel="stylesheet" href="style.css">
+<script src="data.js" defer></script>
+<script src="store.js" defer></script>
+<script src="charts.js" defer></script>
+<script src="views.js" defer></script>
+<script src="main.js" defer></script>
+</head>
+<body>
+<header class="site-head">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">⌂</div>
+    <div>
+      <div class="brand-name">Hearth &amp; Ledger</div>
+      <div class="brand-sub">The Rivera Household · Maya, Daniel, Sofia &amp; Leo</div>
+    </div>
+  </div>
+  <nav aria-label="Sections">
+    <a href="#/">Dashboard</a>
+    <a href="#/transactions">Transactions</a>
+    <a href="#/budgets">Budgets</a>
+    <a href="#/goals">Goals</a>
+    <a href="#/bills">Bills</a>
+  </nav>
+</header>
+<main id="view" aria-live="polite"></main>
+<footer class="site-foot">
+  <p>Hearth &amp; Ledger keeps the Rivera household's money in one place. Figures are the household's own demo data, stored only in this browser — nothing leaves the device.</p>
+  <p><button type="button" id="reset-demo">Reset demo data</button></p>
+</footer>
+<script>
+document.getElementById('reset-demo').addEventListener('click', function () {
+  if (window.confirm('Reset all data back to the original demo figures?')) {
+    HL.Store.reset();
+    window.location.hash = '#/';
+    window.location.reload();
+  }
+});
+</script>
+</body>
+</html>
