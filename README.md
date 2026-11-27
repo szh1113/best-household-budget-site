@@ -1,7 +1,8 @@
 # Hearth & Ledger
 
-[![make.fun bounty](https://make.fun/bounty/best-household-budget-site-20261126-1457/badge)](https://make.fun/bounty/best-household-budget-site-20261126-1457)
-[![make.fun reward](https://make.fun/bounty/best-household-budget-site-20261126-1457/badge/reward)](https://make.fun/bounty/best-household-budget-site-20261126-1457)
+[![make.fun · best-household-budget-site-20261126-1457](https://make.fun/badge/best-household-budget-site-20261126-1457.svg)](https://make.fun/bounty/best-household-budget-site-20261126-1457?utm_source=github&utm_medium=readme&utm_campaign=best-household-budget-site-20261126-1457)
+[![rank](https://make.fun/badge/best-household-budget-site-20261126-1457/szh1113/best-household-budget-site/rank.svg)](https://make.fun/bounty/best-household-budget-site-20261126-1457/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-household-budget-site-20261126-1457)
+[![reward](https://make.fun/badge/best-household-budget-site-20261126-1457/szh1113/best-household-budget-site/reward.svg)](https://make.fun/bounty/best-household-budget-site-20261126-1457?utm_source=github&utm_medium=readme&utm_campaign=best-household-budget-site-20261126-1457)
 
 A household budget site for the Rivera family — Maya, Daniel, Sofia & Leo.
 One place for the month's income and spending, per-category budgets,
